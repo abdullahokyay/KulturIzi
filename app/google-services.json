@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "223940169710",
+    "project_id": "kulturizi",
+    "storage_bucket": "kulturizi.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:223940169710:android:96359d570174edf1ea88ff",
+        "android_client_info": {
+          "package_name": "com.abdullah.kulturizi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBhirR2uTn2dQuBTE1MIUGjLC_Wb3kyCgA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
