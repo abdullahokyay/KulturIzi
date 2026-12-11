@@ -18,8 +18,6 @@ class AuthFragment : Fragment(R.layout.fragment_auth) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentAuthBinding.bind(view)
-
-        // Kullanıcı zaten giriş yapmışsa doğrudan Ana Akışa (HomeFragment) geç
         if (auth.currentUser != null) {
             findNavController().navigate(R.id.action_authFragment_to_homeFragment)
             return

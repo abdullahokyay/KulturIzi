@@ -30,8 +30,18 @@ class AddPostFragment : Fragment(R.layout.fragment_add_post) {
                 "Film"
             }
 
-            if (title.isEmpty() || review.isEmpty()) {
-                Toast.makeText(requireContext(), "Lütfen eser adını ve yorumunuzu yazın", Toast.LENGTH_SHORT).show()
+            if (title.isEmpty()) {
+                binding.etTitle.error = "Eser adı boş bırakılamaz"
+                return@setOnClickListener
+            }
+
+            if (review.isEmpty()) {
+                binding.etReview.error = "Lütfen kısa bir yorum yazın"
+                return@setOnClickListener
+            }
+
+            if (rating == 0f) {
+                Toast.makeText(requireContext(), "Lütfen 1 ile 5 arasında bir puan verin", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -40,39 +50,63 @@ class AddPostFragment : Fragment(R.layout.fragment_add_post) {
     }
 
     private fun savePostToFirestore(title: String, category: String, rating: Float, review: String) {
-        val currentUser = auth.currentUser ?: return
-        binding.btnSharePost.isEnabled = false
+        val currentUser = auth.currentUser
+        if (currentUser == null) {
+            Toast.makeText(requireContext(), "Oturum bulunamadı, lütfen tekrar giriş yapın", Toast.LENGTH_SHORT).show()
+            return
+        }
 
-        // Önce kullanıcının kullanıcı adını alalım
+        binding.btnSharePost.isEnabled = false
+        binding.btnSharePost.text = "Paylaşılıyor..."
+
         db.collection("users").document(currentUser.uid).get()
             .addOnSuccessListener { document ->
-                val username = document.getString("username") ?: "Okur"
-                val postRef = db.collection("posts").document()
+                val fallbackName = currentUser.displayName?.takeIf { it.isNotBlank() }
+                    ?: currentUser.email?.substringBefore("@")
+                    ?: "Okur"
+                val username = document.getString("username")?.takeIf { it.isNotBlank() } ?: fallbackName
 
-                val newPost = Post(
-                    postId = postRef.id,
-                    userId = currentUser.uid,
-                    username = username,
-                    title = title,
-                    category = category,
-                    rating = rating,
-                    review = review,
-                    timestamp = System.currentTimeMillis()
-                )
-
-                postRef.set(newPost)
-                    .addOnSuccessListener {
-                        Toast.makeText(requireContext(), "Paylaşıldı!", Toast.LENGTH_SHORT).show()
-                        findNavController().navigate(R.id.homeFragment)
-                    }
-                    .addOnFailureListener { e ->
-                        binding.btnSharePost.isEnabled = true
-                        Toast.makeText(requireContext(), "Hata: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
-                    }
+                writePostDocument(currentUser.uid, username, title, category, rating, review)
             }
             .addOnFailureListener {
+                // Kullanıcı belgesi okunamazsa bile e-posta/varsayılan isimle paylaşımı tamamla
+                val fallbackName = currentUser.email?.substringBefore("@") ?: "Okur"
+                writePostDocument(currentUser.uid, fallbackName, title, category, rating, review)
+            }
+    }
+
+    private fun writePostDocument(
+        userId: String,
+        username: String,
+        title: String,
+        category: String,
+        rating: Float,
+        review: String
+    ) {
+        val postRef = db.collection("posts").document()
+
+        val newPost = Post(
+            postId = postRef.id,
+            userId = userId,
+            username = username,
+            title = title,
+            category = category,
+            rating = rating,
+            review = review,
+            timestamp = System.currentTimeMillis()
+        )
+
+        postRef.set(newPost)
+            .addOnSuccessListener {
+                if (!isAdded || _binding == null) return@addOnSuccessListener
+                Toast.makeText(requireContext(), "İncelemen paylaşıldı!", Toast.LENGTH_SHORT).show()
+                findNavController().popBackStack()
+            }
+            .addOnFailureListener { e ->
+                if (!isAdded || _binding == null) return@addOnFailureListener
                 binding.btnSharePost.isEnabled = true
-                Toast.makeText(requireContext(), "Kullanıcı bilgisi alınamadı", Toast.LENGTH_SHORT).show()
+                binding.btnSharePost.text = "Paylaş"
+                Toast.makeText(requireContext(), "Paylaşım hatası: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
             }
     }
 
