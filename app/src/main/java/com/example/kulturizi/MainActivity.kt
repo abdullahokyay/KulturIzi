@@ -14,6 +14,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var appBarConfiguration: AppBarConfiguration
     private lateinit var binding: ActivityMainBinding
+    private var showProfileMenu = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,27 +29,43 @@ class MainActivity : AppCompatActivity() {
             setOf(R.id.authFragment, R.id.homeFragment)
         )
         setupActionBarWithNavController(navController, appBarConfiguration)
+
         binding.fab.setOnClickListener {
             if (navController.currentDestination?.id != R.id.addPostFragment) {
                 navController.navigate(R.id.addPostFragment)
             }
         }
+
         navController.addOnDestinationChangedListener { _, destination, _ ->
             when (destination.id) {
-                R.id.homeFragment -> binding.fab.show()
-                else -> binding.fab.hide()
+                R.id.homeFragment -> {
+                    binding.fab.show()
+                    showProfileMenu = true
+                }
+                else -> {
+                    binding.fab.hide()
+                    showProfileMenu = false
+                }
             }
+            invalidateOptionsMenu()
         }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_main, menu)
+        menu.findItem(R.id.action_profile)?.isVisible = showProfileMenu
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
-            R.id.action_settings -> true
+            R.id.action_profile -> {
+                val navController = findNavController(R.id.nav_host_fragment_content_main)
+                if (navController.currentDestination?.id != R.id.profileFragment) {
+                    navController.navigate(R.id.profileFragment)
+                }
+                true
+            }
             else -> super.onOptionsItemSelected(item)
         }
     }

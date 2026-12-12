@@ -46,14 +46,27 @@
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/tvPostCount"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Toplam Paylaşım: 0"
+                android:text="0 Paylaşım • 0 Kitap • 0 Film"
                 android:textStyle="bold"
-                android:textSize="14sp"
+                android:textSize="13sp"
                 android:layout_marginTop="12dp"
                 app:layout_constraintTop_toBottomOf="@id/tvProfileEmail"
-                app:layout_constraintStart_toStartOf="parent" />
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/btnLogout" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tvAverageRating"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="Ortalama Puan: -"
+                android:textSize="12sp"
+                android:alpha="0.8"
+                android:layout_marginTop="4dp"
+                app:layout_constraintTop_toBottomOf="@id/tvPostCount"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/btnLogout" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLogout"
@@ -87,6 +100,21 @@
         android:layout_marginTop="8dp"
         android:clipToPadding="false"
         android:paddingBottom="16dp"
+        app:layout_constraintTop_toBottomOf="@id/tvMyPostsLabel"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/tvEmptyProfilePosts"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="32dp"
+        android:gravity="center"
+        android:text="Henüz hiç inceleme paylaşmadın."
+        android:textSize="15sp"
+        android:alpha="0.7"
+        android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/tvMyPostsLabel"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
