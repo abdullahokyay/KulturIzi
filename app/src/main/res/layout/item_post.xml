@@ -21,18 +21,46 @@
             android:text="@kullanici"
             android:textStyle="bold"
             android:textSize="14sp"
-            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintTop_toTopOf="@id/chipCategory"
+            app:layout_constraintBottom_toBottomOf="@id/chipCategory"
             app:layout_constraintStart_toStartOf="parent" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/tvTimestamp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="• Az önce"
+            android:textSize="12sp"
+            android:alpha="0.6"
+            app:layout_constraintTop_toTopOf="@id/tvUsername"
+            app:layout_constraintBottom_toBottomOf="@id/tvUsername"
+            app:layout_constraintStart_toEndOf="@id/tvUsername" />
+
+        <ImageButton
+            android:id="@+id/btnDeletePost"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Gönderiyi Sil"
+            android:src="@android:drawable/ic_menu_delete"
+            android:visibility="gone"
+            app:tint="#B00020"
+            app:layout_constraintTop_toTopOf="@id/chipCategory"
+            app:layout_constraintBottom_toBottomOf="@id/chipCategory"
+            app:layout_constraintEnd_toEndOf="parent" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipCategory"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="4dp"
             android:text="Kitap"
             android:textSize="12sp"
             app:chipMinHeight="28dp"
+            app:layout_goneMarginEnd="0dp"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintEnd_toStartOf="@id/btnDeletePost" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/tvPostTitle"
