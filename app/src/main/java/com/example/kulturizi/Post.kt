@@ -8,5 +8,6 @@ data class Post(
     val category: String = "",
     val rating: Float = 0f,
     val review: String = "",
+    val imageBase64: String = "",
     val timestamp: Long = 0L
 )

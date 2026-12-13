@@ -1,10 +1,17 @@
 package com.example.kulturizi
 
+import android.app.Dialog
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.text.format.DateUtils
+import android.util.Base64
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
 import androidx.recyclerview.widget.RecyclerView
+import com.example.kulturizi.databinding.DialogFullscreenImageBinding
 import com.example.kulturizi.databinding.ItemPostBinding
 
 class PostAdapter(
@@ -44,7 +51,25 @@ class PostAdapter(
                 ""
             }
 
-            // Sadece kullanıcının kendi gönderisinde silme butonunu göster
+            if (post.imageBase64.isNotBlank()) {
+                val bitmap = decodeBase64ToBitmap(post.imageBase64)
+                if (bitmap != null) {
+                    ivPostImage.setImageBitmap(bitmap)
+                    cardPostImage.visibility = View.VISIBLE
+                    cardPostImage.setOnClickListener {
+                        showFullscreenImage(root.context, bitmap)
+                    }
+                } else {
+                    ivPostImage.setImageDrawable(null)
+                    cardPostImage.visibility = View.GONE
+                    cardPostImage.setOnClickListener(null)
+                }
+            } else {
+                ivPostImage.setImageDrawable(null)
+                cardPostImage.visibility = View.GONE
+                cardPostImage.setOnClickListener(null)
+            }
+
             if (currentUserId != null && post.userId == currentUserId) {
                 btnDeletePost.visibility = View.VISIBLE
                 btnDeletePost.setOnClickListener { onDeleteClick(post) }
@@ -53,6 +78,27 @@ class PostAdapter(
                 btnDeletePost.setOnClickListener(null)
             }
         }
+    }
+
+    private fun showFullscreenImage(context: Context, bitmap: Bitmap) {
+        val dialog = Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+
+        val dialogBinding = DialogFullscreenImageBinding.inflate(LayoutInflater.from(context))
+        dialog.setContentView(dialogBinding.root)
+
+        dialogBinding.ivFullscreenImage.setImageBitmap(bitmap)
+        dialogBinding.btnCloseFullscreen.setOnClickListener { dialog.dismiss() }
+        dialogBinding.root.setOnClickListener { dialog.dismiss() }
+
+        dialog.show()
+    }
+
+    private fun decodeBase64ToBitmap(base64Str: String): Bitmap? = try {
+        val decodedBytes = Base64.decode(base64Str, Base64.DEFAULT)
+        BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
+    } catch (e: Exception) {
+        null
     }
 
     override fun getItemCount(): Int = postList.size
