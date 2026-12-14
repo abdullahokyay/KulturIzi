@@ -83,12 +83,8 @@ class AddPostFragment : Fragment(R.layout.fragment_add_post) {
     private fun processSelectedImage(uri: Uri) {
         try {
             val resolver = requireContext().contentResolver
-
-            // 1. Önce sadece görsel boyutlarını oku (belleğe yüklemeden)
             val boundsOptions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, boundsOptions) }
-
-            // 2. Büyük fotoğrafları bellek dostu şekilde küçülterek aç
             var sampleSize = 1
             val maxSide = max(boundsOptions.outWidth, boundsOptions.outHeight)
             while (maxSide / sampleSize > 1440) {

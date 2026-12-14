@@ -2,6 +2,7 @@ package com.example.kulturizi
 
 import android.app.Dialog
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.text.format.DateUtils
@@ -10,6 +11,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.example.kulturizi.databinding.DialogFullscreenImageBinding
 import com.example.kulturizi.databinding.ItemPostBinding
@@ -32,12 +34,26 @@ class PostAdapter(
 
     override fun onBindViewHolder(holder: PostViewHolder, position: Int) {
         val post = postList[position]
+        val context = holder.binding.root.context
+
         holder.binding.apply {
             tvUsername.text = "@${post.username}"
             chipCategory.text = post.category
             tvPostTitle.text = post.title
             rbItemRating.rating = post.rating
             tvPostReview.text = post.review
+
+            val isBook = post.category.equals("Kitap", ignoreCase = true)
+            val bgColor = ContextCompat.getColor(
+                context,
+                if (isBook) R.color.badge_book_bg else R.color.badge_movie_bg
+            )
+            val textColor = ContextCompat.getColor(
+                context,
+                if (isBook) R.color.badge_book_text else R.color.badge_movie_text
+            )
+            chipCategory.chipBackgroundColor = ColorStateList.valueOf(bgColor)
+            chipCategory.setTextColor(textColor)
 
             tvTimestamp.text = if (post.timestamp > 0L) {
                 val relativeTime = DateUtils.getRelativeTimeSpanString(
@@ -57,7 +73,7 @@ class PostAdapter(
                     ivPostImage.setImageBitmap(bitmap)
                     cardPostImage.visibility = View.VISIBLE
                     cardPostImage.setOnClickListener {
-                        showFullscreenImage(root.context, bitmap)
+                        showFullscreenImage(context, bitmap)
                     }
                 } else {
                     ivPostImage.setImageDrawable(null)

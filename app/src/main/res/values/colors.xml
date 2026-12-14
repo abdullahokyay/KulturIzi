@@ -2,4 +2,16 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <color name="kultur_primary">#283593</color>
+    <color name="kultur_primary_dark">#1A237E</color>
+    <color name="kultur_secondary">#D97706</color>
+    <color name="kultur_background">#F8F9FC</color>
+    <color name="kultur_surface">#FFFFFF</color>
+    <color name="kultur_card_stroke">#E2E8F0</color>
+
+    <color name="badge_book_bg">#FEF3C7</color>
+    <color name="badge_book_text">#92400E</color>
+    <color name="badge_movie_bg">#E0E7FF</color>
+    <color name="badge_movie_text">#1E40AF</color>
 </resources>

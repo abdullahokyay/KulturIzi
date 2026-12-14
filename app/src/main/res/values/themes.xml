@@ -1,8 +1,10 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
     <style name="Base.Theme.KulturIzi" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/kultur_primary</item>
+        <item name="colorPrimaryDark">@color/kultur_primary_dark</item>
+        <item name="colorSecondary">@color/kultur_secondary</item>
+        <item name="android:windowBackground">@color/kultur_background</item>
+        <item name="colorSurface">@color/kultur_surface</item>
     </style>
 
     <style name="Theme.KulturIzi" parent="Base.Theme.KulturIzi" />
