@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.kulturizi.databinding.FragmentHomeBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
@@ -33,7 +34,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         postAdapter = PostAdapter(
             currentUserId = auth.currentUser?.uid,
-            onDeleteClick = { post -> confirmDeletePost(post) }
+            onDeleteClick = { post -> confirmDeletePost(post) },
+            onLikeClick = { post -> toggleLikePost(post) }
         )
 
         binding.rvPosts.apply {
@@ -100,6 +102,29 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         postAdapter.updatePosts(filtered)
         binding.tvEmptyState.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    private fun toggleLikePost(post: Post) {
+        val uid = auth.currentUser?.uid ?: return
+        if (post.postId.isBlank()) return
+
+        val postRef = db.collection("posts").document(post.postId)
+        val updateAction = if (post.likedBy.contains(uid)) {
+            FieldValue.arrayRemove(uid)
+        } else {
+            FieldValue.arrayUnion(uid)
+        }
+
+        postRef.update("likedBy", updateAction)
+            .addOnFailureListener { e ->
+                if (isAdded) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Beğeni güncellenemedi: ${e.localizedMessage}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
     }
 
     private fun confirmDeletePost(post: Post) {

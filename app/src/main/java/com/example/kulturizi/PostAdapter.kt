@@ -19,7 +19,8 @@ import com.example.kulturizi.databinding.ItemPostBinding
 class PostAdapter(
     private var postList: List<Post> = emptyList(),
     private val currentUserId: String? = null,
-    private val onDeleteClick: (Post) -> Unit = {}
+    private val onDeleteClick: (Post) -> Unit = {},
+    private val onLikeClick: (Post) -> Unit = {}
 ) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
 
     inner class PostViewHolder(val binding: ItemPostBinding) :
@@ -85,6 +86,11 @@ class PostAdapter(
                 cardPostImage.visibility = View.GONE
                 cardPostImage.setOnClickListener(null)
             }
+
+            val isLiked = currentUserId != null && post.likedBy.contains(currentUserId)
+            tvLikeHeart.text = if (isLiked) "❤️" else "🤍"
+            tvLikeCount.text = post.likedBy.size.toString()
+            layoutLikeAction.setOnClickListener { onLikeClick(post) }
 
             if (currentUserId != null && post.userId == currentUserId) {
                 btnDeletePost.visibility = View.VISIBLE

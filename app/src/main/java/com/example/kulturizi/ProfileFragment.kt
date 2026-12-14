@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.kulturizi.databinding.FragmentProfileBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import java.util.Locale
@@ -29,7 +30,8 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
         myPostsAdapter = PostAdapter(
             currentUserId = auth.currentUser?.uid,
-            onDeleteClick = { post -> confirmDeletePost(post) }
+            onDeleteClick = { post -> confirmDeletePost(post) },
+            onLikeClick = { post -> toggleLikePost(post) }
         )
 
         binding.rvMyPosts.apply {
@@ -89,6 +91,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
                     val bookCount = myPosts.count { it.category.equals("Kitap", ignoreCase = true) }
                     val movieCount = myPosts.count { it.category.equals("Film", ignoreCase = true) }
+                    val totalLikes = myPosts.sumOf { it.likedBy.size }
                     val avgRating = if (myPosts.isNotEmpty()) {
                         myPosts.map { it.rating }.average()
                     } else {
@@ -97,14 +100,42 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
                     binding.tvPostCount.text = "${myPosts.size} Paylaşım • $bookCount Kitap • $movieCount Film"
                     binding.tvAverageRating.text = if (myPosts.isNotEmpty()) {
-                        String.format(Locale.getDefault(), "Ortalama Puan: %.1f / 5.0", avgRating)
+                        String.format(
+                            Locale.getDefault(),
+                            "Ortalama Puan: %.1f / 5.0 • %d Beğeni",
+                            avgRating,
+                            totalLikes
+                        )
                     } else {
-                        "Ortalama Puan: -"
+                        "Ortalama Puan: - • 0 Beğeni"
                     }
 
                     myPostsAdapter.updatePosts(myPosts)
                     binding.tvEmptyProfilePosts.visibility =
                         if (myPosts.isEmpty()) View.VISIBLE else View.GONE
+                }
+            }
+    }
+
+    private fun toggleLikePost(post: Post) {
+        val uid = auth.currentUser?.uid ?: return
+        if (post.postId.isBlank()) return
+
+        val postRef = db.collection("posts").document(post.postId)
+        val updateAction = if (post.likedBy.contains(uid)) {
+            FieldValue.arrayRemove(uid)
+        } else {
+            FieldValue.arrayUnion(uid)
+        }
+
+        postRef.update("likedBy", updateAction)
+            .addOnFailureListener { e ->
+                if (isAdded) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Beğeni güncellenemedi: ${e.localizedMessage}",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
     }
