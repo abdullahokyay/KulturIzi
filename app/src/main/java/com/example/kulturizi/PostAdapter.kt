@@ -20,7 +20,8 @@ class PostAdapter(
     private var postList: List<Post> = emptyList(),
     private val currentUserId: String? = null,
     private val onDeleteClick: (Post) -> Unit = {},
-    private val onLikeClick: (Post) -> Unit = {}
+    private val onLikeClick: (Post) -> Unit = {},
+    private val onPostClick: (Post) -> Unit = {}
 ) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
 
     inner class PostViewHolder(val binding: ItemPostBinding) :
@@ -38,6 +39,8 @@ class PostAdapter(
         val context = holder.binding.root.context
 
         holder.binding.apply {
+            root.setOnClickListener { onPostClick(post) }
+
             tvUsername.text = "@${post.username}"
             chipCategory.text = post.category
             tvPostTitle.text = post.title

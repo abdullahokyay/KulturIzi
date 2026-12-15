@@ -31,7 +31,11 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         myPostsAdapter = PostAdapter(
             currentUserId = auth.currentUser?.uid,
             onDeleteClick = { post -> confirmDeletePost(post) },
-            onLikeClick = { post -> toggleLikePost(post) }
+            onLikeClick = { post -> toggleLikePost(post) },
+            onPostClick = { post ->
+                val bundle = Bundle().apply { putString("postId", post.postId) }
+                findNavController().navigate(R.id.action_profileFragment_to_postDetailFragment, bundle)
+            }
         )
 
         binding.rvMyPosts.apply {

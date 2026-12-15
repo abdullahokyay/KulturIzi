@@ -18,7 +18,11 @@
     <fragment
         android:id="@+id/homeFragment"
         android:name="com.example.kulturizi.HomeFragment"
-        android:label="Akış" />
+        android:label="Akış">
+        <action
+            android:id="@+id/action_homeFragment_to_postDetailFragment"
+            app:destination="@id/postDetailFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/addPostFragment"
@@ -34,5 +38,13 @@
             app:destination="@id/authFragment"
             app:popUpTo="@id/nav_graph"
             app:popUpToInclusive="true" />
+        <action
+            android:id="@+id/action_profileFragment_to_postDetailFragment"
+            app:destination="@id/postDetailFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/postDetailFragment"
+        android:name="com.example.kulturizi.PostDetailFragment"
+        android:label="İnceleme Detayı" />
 </navigation>

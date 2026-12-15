@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.kulturizi.databinding.FragmentHomeBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -35,7 +36,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         postAdapter = PostAdapter(
             currentUserId = auth.currentUser?.uid,
             onDeleteClick = { post -> confirmDeletePost(post) },
-            onLikeClick = { post -> toggleLikePost(post) }
+            onLikeClick = { post -> toggleLikePost(post) },
+            onPostClick = { post ->
+                val bundle = Bundle().apply { putString("postId", post.postId) }
+                findNavController().navigate(R.id.action_homeFragment_to_postDetailFragment, bundle)
+            }
         )
 
         binding.rvPosts.apply {
