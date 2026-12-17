@@ -93,7 +93,10 @@ class PostAdapter(
             }
 
             val isLiked = currentUserId != null && post.likedBy.contains(currentUserId)
-            tvLikeHeart.text = if (isLiked) "❤️" else "🤍"
+            ivLikeIcon.setImageResource(
+                if (isLiked) R.drawable.ic_heart_filled
+                else R.drawable.ic_heart_outline
+            )
             tvLikeCount.text = post.likedBy.size.toString()
             layoutLikeAction.setOnClickListener { onLikeClick(post) }
 
@@ -102,8 +105,8 @@ class PostAdapter(
 
             val isSaved = currentUserId != null && post.savedBy.contains(currentUserId)
             btnSavePost.setImageResource(
-                if (isSaved) android.R.drawable.btn_star_big_on
-                else android.R.drawable.btn_star_big_off
+                if (isSaved) R.drawable.ic_bookmark_filled
+                else R.drawable.ic_bookmark_outline
             )
             btnSavePost.setOnClickListener { onSaveClick(post) }
 
