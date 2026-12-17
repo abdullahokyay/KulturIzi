@@ -185,6 +185,9 @@ class PostDetailFragment : Fragment(R.layout.fragment_post_detail) {
 
         commentRef.set(newComment)
             .addOnSuccessListener {
+                db.collection("posts").document(postId)
+                    .update("commentCount", FieldValue.increment(1))
+
                 if (!isAdded || _binding == null) return@addOnSuccessListener
                 binding.btnSendComment.isEnabled = true
                 binding.etComment.text?.clear()
@@ -207,6 +210,10 @@ class PostDetailFragment : Fragment(R.layout.fragment_post_detail) {
                 db.collection("posts").document(postId)
                     .collection("comments").document(comment.commentId)
                     .delete()
+                    .addOnSuccessListener {
+                        db.collection("posts").document(postId)
+                            .update("commentCount", FieldValue.increment(-1))
+                    }
             }
             .show()
     }

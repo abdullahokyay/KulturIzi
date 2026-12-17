@@ -95,6 +95,9 @@ class PostAdapter(
             tvLikeCount.text = post.likedBy.size.toString()
             layoutLikeAction.setOnClickListener { onLikeClick(post) }
 
+            tvCommentCount.text = post.commentCount.toString()
+            layoutCommentAction.setOnClickListener { onPostClick(post) }
+
             if (currentUserId != null && post.userId == currentUserId) {
                 btnDeletePost.visibility = View.VISIBLE
                 btnDeletePost.setOnClickListener { onDeleteClick(post) }

@@ -10,5 +10,6 @@ data class Post(
     val review: String = "",
     val imageBase64: String = "",
     val likedBy: List<String> = emptyList(),
+    val commentCount: Int = 0,
     val timestamp: Long = 0L
 )
