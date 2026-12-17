@@ -41,6 +41,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 findNavController().navigate(R.id.action_homeFragment_to_addPostFragment, bundle)
             },
             onLikeClick = { post -> toggleLikePost(post) },
+            onSaveClick = { post -> toggleSavePost(post) },
             onPostClick = { post ->
                 val bundle = Bundle().apply { putString("postId", post.postId) }
                 findNavController().navigate(R.id.action_homeFragment_to_postDetailFragment, bundle)
@@ -130,6 +131,36 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     Toast.makeText(
                         requireContext(),
                         "Beğeni güncellenemedi: ${e.localizedMessage}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+    }
+
+    private fun toggleSavePost(post: Post) {
+        val uid = auth.currentUser?.uid ?: return
+        if (post.postId.isBlank()) return
+
+        val postRef = db.collection("posts").document(post.postId)
+        val isSaved = post.savedBy.contains(uid)
+        val updateAction = if (isSaved) {
+            FieldValue.arrayRemove(uid)
+        } else {
+            FieldValue.arrayUnion(uid)
+        }
+
+        postRef.update("savedBy", updateAction)
+            .addOnSuccessListener {
+                if (isAdded) {
+                    val message = if (isSaved) "Kaydedilenlerden çıkarıldı" else "Listene kaydedildi"
+                    Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .addOnFailureListener { e ->
+                if (isAdded) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Kaydetme işlemi başarısız: ${e.localizedMessage}",
                         Toast.LENGTH_SHORT
                     ).show()
                 }

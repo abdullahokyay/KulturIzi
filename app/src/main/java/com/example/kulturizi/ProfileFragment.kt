@@ -21,8 +21,14 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     private val auth by lazy { FirebaseAuth.getInstance() }
     private val db by lazy { FirebaseFirestore.getInstance() }
+
     private var myPostsListener: ListenerRegistration? = null
+    private var savedPostsListener: ListenerRegistration? = null
+
     private lateinit var myPostsAdapter: PostAdapter
+    private var myPostsList: List<Post> = emptyList()
+    private var savedPostsList: List<Post> = emptyList()
+    private var showSavedTab: Boolean = false
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -36,6 +42,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                 findNavController().navigate(R.id.action_profileFragment_to_addPostFragment, bundle)
             },
             onLikeClick = { post -> toggleLikePost(post) },
+            onSaveClick = { post -> toggleSavePost(post) },
             onPostClick = { post ->
                 val bundle = Bundle().apply { putString("postId", post.postId) }
                 findNavController().navigate(R.id.action_profileFragment_to_postDetailFragment, bundle)
@@ -47,8 +54,16 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             adapter = myPostsAdapter
         }
 
+        binding.toggleProfileTab.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                showSavedTab = (checkedId == R.id.btnTabSavedPosts)
+                renderCurrentTab()
+            }
+        }
+
         loadUserInfo()
         loadMyPosts()
+        loadSavedPosts()
 
         binding.btnLogout.setOnClickListener {
             MaterialAlertDialogBuilder(requireContext())
@@ -94,20 +109,20 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                 }
 
                 if (snapshot != null) {
-                    val myPosts = snapshot.toObjects(Post::class.java)
+                    myPostsList = snapshot.toObjects(Post::class.java)
                         .sortedByDescending { it.timestamp }
 
-                    val bookCount = myPosts.count { it.category.equals("Kitap", ignoreCase = true) }
-                    val movieCount = myPosts.count { it.category.equals("Film", ignoreCase = true) }
-                    val totalLikes = myPosts.sumOf { it.likedBy.size }
-                    val avgRating = if (myPosts.isNotEmpty()) {
-                        myPosts.map { it.rating }.average()
+                    val bookCount = myPostsList.count { it.category.equals("Kitap", ignoreCase = true) }
+                    val movieCount = myPostsList.count { it.category.equals("Film", ignoreCase = true) }
+                    val totalLikes = myPostsList.sumOf { it.likedBy.size }
+                    val avgRating = if (myPostsList.isNotEmpty()) {
+                        myPostsList.map { it.rating }.average()
                     } else {
                         0.0
                     }
 
-                    binding.tvPostCount.text = "${myPosts.size} Paylaşım • $bookCount Kitap • $movieCount Film"
-                    binding.tvAverageRating.text = if (myPosts.isNotEmpty()) {
+                    binding.tvPostCount.text = "${myPostsList.size} Paylaşım • $bookCount Kitap • $movieCount Film"
+                    binding.tvAverageRating.text = if (myPostsList.isNotEmpty()) {
                         String.format(
                             Locale.getDefault(),
                             "Ortalama Puan: %.1f / 5.0 • %d Beğeni",
@@ -118,11 +133,39 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                         "Ortalama Puan: - • 0 Beğeni"
                     }
 
-                    myPostsAdapter.updatePosts(myPosts)
-                    binding.tvEmptyProfilePosts.visibility =
-                        if (myPosts.isEmpty()) View.VISIBLE else View.GONE
+                    renderCurrentTab()
                 }
             }
+    }
+
+    private fun loadSavedPosts() {
+        val uid = auth.currentUser?.uid ?: return
+
+        savedPostsListener = db.collection("posts")
+            .whereArrayContains("savedBy", uid)
+            .addSnapshotListener { snapshot, error ->
+                if (!isAdded || _binding == null) return@addSnapshotListener
+                if (error != null || snapshot == null) return@addSnapshotListener
+
+                savedPostsList = snapshot.toObjects(Post::class.java)
+                    .sortedByDescending { it.timestamp }
+
+                renderCurrentTab()
+            }
+    }
+
+    private fun renderCurrentTab() {
+        if (_binding == null) return
+
+        val listToShow = if (showSavedTab) savedPostsList else myPostsList
+        myPostsAdapter.updatePosts(listToShow)
+
+        binding.tvEmptyProfilePosts.text = if (showSavedTab) {
+            "Henüz kaydettiğin bir inceleme yok."
+        } else {
+            "Henüz bir inceleme paylaşmadın."
+        }
+        binding.tvEmptyProfilePosts.visibility = if (listToShow.isEmpty()) View.VISIBLE else View.GONE
     }
 
     private fun toggleLikePost(post: Post) {
@@ -142,6 +185,36 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
                     Toast.makeText(
                         requireContext(),
                         "Beğeni güncellenemedi: ${e.localizedMessage}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+    }
+
+    private fun toggleSavePost(post: Post) {
+        val uid = auth.currentUser?.uid ?: return
+        if (post.postId.isBlank()) return
+
+        val postRef = db.collection("posts").document(post.postId)
+        val isSaved = post.savedBy.contains(uid)
+        val updateAction = if (isSaved) {
+            FieldValue.arrayRemove(uid)
+        } else {
+            FieldValue.arrayUnion(uid)
+        }
+
+        postRef.update("savedBy", updateAction)
+            .addOnSuccessListener {
+                if (isAdded) {
+                    val message = if (isSaved) "Kaydedilenlerden çıkarıldı" else "Listene kaydedildi"
+                    Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .addOnFailureListener { e ->
+                if (isAdded) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Kaydetme işlemi başarısız: ${e.localizedMessage}",
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -175,6 +248,8 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     override fun onDestroyView() {
         myPostsListener?.remove()
         myPostsListener = null
+        savedPostsListener?.remove()
+        savedPostsListener = null
         super.onDestroyView()
         _binding = null
     }

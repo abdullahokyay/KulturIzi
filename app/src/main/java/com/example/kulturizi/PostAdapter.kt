@@ -22,6 +22,7 @@ class PostAdapter(
     private val onDeleteClick: (Post) -> Unit = {},
     private val onEditClick: (Post) -> Unit = {},
     private val onLikeClick: (Post) -> Unit = {},
+    private val onSaveClick: (Post) -> Unit = {},
     private val onPostClick: (Post) -> Unit = {}
 ) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
 
@@ -98,6 +99,13 @@ class PostAdapter(
 
             tvCommentCount.text = post.commentCount.toString()
             layoutCommentAction.setOnClickListener { onPostClick(post) }
+
+            val isSaved = currentUserId != null && post.savedBy.contains(currentUserId)
+            btnSavePost.setImageResource(
+                if (isSaved) android.R.drawable.btn_star_big_on
+                else android.R.drawable.btn_star_big_off
+            )
+            btnSavePost.setOnClickListener { onSaveClick(post) }
 
             if (currentUserId != null && post.userId == currentUserId) {
                 btnDeletePost.visibility = View.VISIBLE

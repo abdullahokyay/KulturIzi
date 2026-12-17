@@ -206,5 +206,17 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <ImageButton
+            android:id="@+id/btnSavePost"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Kaydet"
+            android:src="@android:drawable/btn_star_big_off"
+            app:layout_constraintBottom_toBottomOf="@id/layoutLikeAction"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/layoutLikeAction"
+            app:tint="@color/kultur_secondary" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

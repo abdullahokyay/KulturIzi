@@ -81,17 +81,35 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/tvMyPostsLabel"
-        android:layout_width="wrap_content"
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/toggleProfileTab"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Paylaşımlarım"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        android:layout_marginStart="16dp"
+        android:layout_marginHorizontal="16dp"
         android:layout_marginTop="8dp"
+        app:checkedButton="@id/btnTabMyPosts"
+        app:selectionRequired="true"
+        app:singleSelection="true"
         app:layout_constraintTop_toBottomOf="@id/cardProfileHeader"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTabMyPosts"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Paylaşımlarım" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTabSavedPosts"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Kaydettiklerim" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvMyPosts"
@@ -100,7 +118,7 @@
         android:layout_marginTop="8dp"
         android:clipToPadding="false"
         android:paddingBottom="16dp"
-        app:layout_constraintTop_toBottomOf="@id/tvMyPostsLabel"
+        app:layout_constraintTop_toBottomOf="@id/toggleProfileTab"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -115,7 +133,7 @@
         android:textSize="15sp"
         android:alpha="0.7"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/tvMyPostsLabel"
+        app:layout_constraintTop_toBottomOf="@id/toggleProfileTab"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
