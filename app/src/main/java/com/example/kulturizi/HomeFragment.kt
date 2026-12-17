@@ -36,6 +36,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         postAdapter = PostAdapter(
             currentUserId = auth.currentUser?.uid,
             onDeleteClick = { post -> confirmDeletePost(post) },
+            onEditClick = { post ->
+                val bundle = Bundle().apply { putString("postId", post.postId) }
+                findNavController().navigate(R.id.action_homeFragment_to_addPostFragment, bundle)
+            },
             onLikeClick = { post -> toggleLikePost(post) },
             onPostClick = { post ->
                 val bundle = Bundle().apply { putString("postId", post.postId) }

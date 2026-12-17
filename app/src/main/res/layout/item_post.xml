@@ -54,6 +54,20 @@
             app:layout_constraintTop_toTopOf="@id/chipCategory"
             app:tint="#B00020" />
 
+        <ImageButton
+            android:id="@+id/btnEditPost"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="2dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Gönderiyi Düzenle"
+            android:src="@android:drawable/ic_menu_edit"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@id/chipCategory"
+            app:layout_constraintEnd_toStartOf="@id/btnDeletePost"
+            app:layout_constraintTop_toTopOf="@id/chipCategory"
+            app:tint="@color/kultur_primary" />
+
         <com.google.android.material.chip.Chip
             android:id="@+id/chipCategory"
             android:layout_width="wrap_content"
@@ -67,7 +81,7 @@
             app:chipCornerRadius="8dp"
             app:chipMinHeight="28dp"
             app:chipStrokeWidth="0dp"
-            app:layout_constraintEnd_toStartOf="@id/btnDeletePost"
+            app:layout_constraintEnd_toStartOf="@id/btnEditPost"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_goneMarginEnd="0dp" />
 

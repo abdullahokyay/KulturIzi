@@ -20,6 +20,7 @@ class PostAdapter(
     private var postList: List<Post> = emptyList(),
     private val currentUserId: String? = null,
     private val onDeleteClick: (Post) -> Unit = {},
+    private val onEditClick: (Post) -> Unit = {},
     private val onLikeClick: (Post) -> Unit = {},
     private val onPostClick: (Post) -> Unit = {}
 ) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
@@ -100,10 +101,14 @@ class PostAdapter(
 
             if (currentUserId != null && post.userId == currentUserId) {
                 btnDeletePost.visibility = View.VISIBLE
+                btnEditPost.visibility = View.VISIBLE
                 btnDeletePost.setOnClickListener { onDeleteClick(post) }
+                btnEditPost.setOnClickListener { onEditClick(post) }
             } else {
                 btnDeletePost.visibility = View.GONE
+                btnEditPost.visibility = View.GONE
                 btnDeletePost.setOnClickListener(null)
+                btnEditPost.setOnClickListener(null)
             }
         }
     }

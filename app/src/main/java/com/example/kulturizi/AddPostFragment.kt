@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.example.kulturizi.databinding.FragmentAddPostBinding
@@ -26,6 +27,7 @@ class AddPostFragment : Fragment(R.layout.fragment_add_post) {
     private val db by lazy { FirebaseFirestore.getInstance() }
 
     private var encodedImageBase64: String = ""
+    private var editingPostId: String? = null
 
     private val pickImageLauncher =
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
@@ -37,6 +39,14 @@ class AddPostFragment : Fragment(R.layout.fragment_add_post) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentAddPostBinding.bind(view)
+
+        editingPostId = arguments?.getString("postId")?.takeIf { it.isNotBlank() }
+
+        if (editingPostId != null) {
+            (requireActivity() as? AppCompatActivity)?.supportActionBar?.title = "İncelemeyi Düzenle"
+            binding.btnSharePost.text = "Değişiklikleri Kaydet"
+            loadPostForEditing(editingPostId!!)
+        }
 
         binding.btnSelectImage.setOnClickListener {
             pickImageLauncher.launch(
@@ -76,8 +86,87 @@ class AddPostFragment : Fragment(R.layout.fragment_add_post) {
                 return@setOnClickListener
             }
 
-            savePostToFirestore(title, category, rating, review, encodedImageBase64)
+            val postIdToUpdate = editingPostId
+            if (postIdToUpdate != null) {
+                updatePostInFirestore(postIdToUpdate, title, category, rating, review, encodedImageBase64)
+            } else {
+                savePostToFirestore(title, category, rating, review, encodedImageBase64)
+            }
         }
+    }
+
+    private fun loadPostForEditing(postId: String) {
+        binding.btnSharePost.isEnabled = false
+        db.collection("posts").document(postId).get()
+            .addOnSuccessListener { snapshot ->
+                if (!isAdded || _binding == null) return@addOnSuccessListener
+                binding.btnSharePost.isEnabled = true
+
+                val post = snapshot.toObject(Post::class.java)
+                if (post == null) {
+                    Toast.makeText(requireContext(), "Gönderi bulunamadı", Toast.LENGTH_SHORT).show()
+                    findNavController().popBackStack()
+                    return@addOnSuccessListener
+                }
+
+                binding.etTitle.setText(post.title)
+                binding.etReview.setText(post.review)
+                binding.ratingBar.rating = post.rating
+
+                if (post.category.equals("Kitap", ignoreCase = true)) {
+                    binding.toggleCategory.check(R.id.btnCatBook)
+                } else {
+                    binding.toggleCategory.check(R.id.btnCatMovie)
+                }
+
+                if (post.imageBase64.isNotBlank()) {
+                    encodedImageBase64 = post.imageBase64
+                    val bitmap = decodeBase64ToBitmap(post.imageBase64)
+                    if (bitmap != null) {
+                        binding.ivPostPreview.setImageBitmap(bitmap)
+                        binding.cardPreviewImage.visibility = View.VISIBLE
+                        binding.btnSelectImage.text = "Fotoğrafı Değiştir"
+                    }
+                }
+            }
+            .addOnFailureListener { e ->
+                if (!isAdded || _binding == null) return@addOnFailureListener
+                binding.btnSharePost.isEnabled = true
+                Toast.makeText(requireContext(), "Gönderi yüklenemedi: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+            }
+    }
+
+    private fun updatePostInFirestore(
+        postId: String,
+        title: String,
+        category: String,
+        rating: Float,
+        review: String,
+        imageBase64: String
+    ) {
+        binding.btnSharePost.isEnabled = false
+        binding.btnSharePost.text = "Kaydediliyor..."
+
+        val updates = mapOf(
+            "title" to title,
+            "category" to category,
+            "rating" to rating,
+            "review" to review,
+            "imageBase64" to imageBase64
+        )
+
+        db.collection("posts").document(postId).update(updates)
+            .addOnSuccessListener {
+                if (!isAdded || _binding == null) return@addOnSuccessListener
+                Toast.makeText(requireContext(), "İnceleme güncellendi!", Toast.LENGTH_SHORT).show()
+                findNavController().popBackStack()
+            }
+            .addOnFailureListener { e ->
+                if (!isAdded || _binding == null) return@addOnFailureListener
+                binding.btnSharePost.isEnabled = true
+                binding.btnSharePost.text = "Değişiklikleri Kaydet"
+                Toast.makeText(requireContext(), "Güncelleme hatası: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+            }
     }
 
     private fun processSelectedImage(uri: Uri) {
@@ -114,6 +203,13 @@ class AddPostFragment : Fragment(R.layout.fragment_add_post) {
         } catch (e: Exception) {
             Toast.makeText(requireContext(), "Fotoğraf işlenemedi: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun decodeBase64ToBitmap(base64Str: String): Bitmap? = try {
+        val decodedBytes = Base64.decode(base64Str, Base64.DEFAULT)
+        BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
+    } catch (e: Exception) {
+        null
     }
 
     private fun scaleBitmapDown(bitmap: Bitmap, maxDimension: Int): Bitmap {
