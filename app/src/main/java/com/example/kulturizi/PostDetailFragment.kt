@@ -14,6 +14,7 @@ import android.view.Window
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.kulturizi.databinding.DialogFullscreenImageBinding
 import com.example.kulturizi.databinding.FragmentPostDetailBinding
@@ -68,6 +69,10 @@ class PostDetailFragment : Fragment(R.layout.fragment_post_detail) {
 
         binding.layoutDetailLike.setOnClickListener {
             currentPost?.let { toggleLikePost(it) }
+        }
+
+        binding.btnSaveDetailPost.setOnClickListener {
+            currentPost?.let { toggleSavePost(it) }
         }
 
         listenToPost(postId)
@@ -134,8 +139,31 @@ class PostDetailFragment : Fragment(R.layout.fragment_post_detail) {
 
             val uid = auth.currentUser?.uid
             val isLiked = uid != null && post.likedBy.contains(uid)
-            tvDetailLikeHeart.text = if (isLiked) "❤️" else "🤍"
+            ivDetailLikeIcon.setImageResource(
+                if (isLiked) R.drawable.ic_heart_filled
+                else R.drawable.ic_heart_outline
+            )
             tvDetailLikeCount.text = post.likedBy.size.toString()
+
+            val isSaved = uid != null && post.savedBy.contains(uid)
+            btnSaveDetailPost.setImageResource(
+                if (isSaved) R.drawable.ic_bookmark_filled
+                else R.drawable.ic_bookmark_outline
+            )
+
+            if (uid != null && post.userId == uid) {
+                btnEditDetailPost.visibility = View.VISIBLE
+                btnEditDetailPost.setOnClickListener {
+                    val bundle = Bundle().apply { putString("postId", post.postId) }
+                    findNavController().navigate(
+                        R.id.action_postDetailFragment_to_addPostFragment,
+                        bundle
+                    )
+                }
+            } else {
+                btnEditDetailPost.visibility = View.GONE
+                btnEditDetailPost.setOnClickListener(null)
+            }
         }
     }
 
@@ -229,6 +257,36 @@ class PostDetailFragment : Fragment(R.layout.fragment_post_detail) {
             FieldValue.arrayUnion(uid)
         }
         postRef.update("likedBy", action)
+    }
+
+    private fun toggleSavePost(post: Post) {
+        val uid = auth.currentUser?.uid ?: return
+        if (post.postId.isBlank()) return
+
+        val postRef = db.collection("posts").document(post.postId)
+        val isSaved = post.savedBy.contains(uid)
+        val action = if (isSaved) {
+            FieldValue.arrayRemove(uid)
+        } else {
+            FieldValue.arrayUnion(uid)
+        }
+
+        postRef.update("savedBy", action)
+            .addOnSuccessListener {
+                if (isAdded) {
+                    val msg = if (isSaved) "Kaydedilenlerden çıkarıldı" else "Listene kaydedildi"
+                    Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .addOnFailureListener { e ->
+                if (isAdded) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Kaydetme işlemi başarısız: ${e.localizedMessage}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
     }
 
     private fun showFullscreenImage(context: Context, bitmap: Bitmap) {

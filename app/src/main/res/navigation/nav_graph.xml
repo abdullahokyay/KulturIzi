@@ -52,5 +52,9 @@
     <fragment
         android:id="@+id/postDetailFragment"
         android:name="com.example.kulturizi.PostDetailFragment"
-        android:label="İnceleme Detayı" />
+        android:label="İnceleme Detayı">
+        <action
+            android:id="@+id/action_postDetailFragment_to_addPostFragment"
+            app:destination="@id/addPostFragment" />
+    </fragment>
 </navigation>

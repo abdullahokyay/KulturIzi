@@ -60,10 +60,24 @@
                         app:layout_constraintStart_toEndOf="@id/tvDetailUsername"
                         app:layout_constraintTop_toTopOf="@id/tvDetailUsername" />
 
+                    <ImageButton
+                        android:id="@+id/btnEditDetailPost"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Gönderiyi Düzenle"
+                        android:src="@android:drawable/ic_menu_edit"
+                        android:visibility="gone"
+                        app:layout_constraintBottom_toBottomOf="@id/chipDetailCategory"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="@id/chipDetailCategory"
+                        app:tint="@color/kultur_primary" />
+
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipDetailCategory"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
                         android:clickable="false"
                         android:text="Kitap"
                         android:textSize="12sp"
@@ -72,8 +86,9 @@
                         app:chipCornerRadius="8dp"
                         app:chipMinHeight="28dp"
                         app:chipStrokeWidth="0dp"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        app:layout_constraintEnd_toStartOf="@id/btnEditDetailPost"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_goneMarginEnd="0dp" />
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/tvDetailTitle"
@@ -149,12 +164,12 @@
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toBottomOf="@id/tvDetailReview">
 
-                        <com.google.android.material.textview.MaterialTextView
-                            android:id="@+id/tvDetailLikeHeart"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="🤍"
-                            android:textSize="18sp" />
+                        <ImageView
+                            android:id="@+id/ivDetailLikeIcon"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:contentDescription="Beğen"
+                            android:src="@drawable/ic_heart_outline" />
 
                         <com.google.android.material.textview.MaterialTextView
                             android:id="@+id/tvDetailLikeCount"
@@ -165,6 +180,17 @@
                             android:textSize="13sp"
                             android:textStyle="bold" />
                     </LinearLayout>
+
+                    <ImageButton
+                        android:id="@+id/btnSaveDetailPost"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Kaydet"
+                        android:src="@drawable/ic_bookmark_outline"
+                        app:layout_constraintBottom_toBottomOf="@id/layoutDetailLike"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="@id/layoutDetailLike" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
